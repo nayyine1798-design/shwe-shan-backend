@@ -1,4 +1,4 @@
-﻿const { db, admin, corsHeaders, handleOptions } = require('./_db');
+const { db, admin, corsHeaders, handleOptions } = require('../lib/_db');
 exports.handler = async (event) => {
   const opt = handleOptions(event); if (opt) return opt;
   const b = JSON.parse(event.body || '{}'), uid = String(b.uid || 'user_001').trim(), bet = Math.floor(Number(b.bet || 0));
