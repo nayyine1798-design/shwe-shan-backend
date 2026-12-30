@@ -1,1 +1,92 @@
-﻿<!doctype html><html><head><meta charset="utf-8"><title>Admin</title></head><body><input id="u" value="https://venerable-pudding-75ea64.netlify.app/.netlify/functions"><input id="k" type="password"><button onclick="go()">Load</button><pre id="o"></pre><script>async function go(){const r=await fetch(u.value+"/admin-requests",{headers:{"x-admin-key":k.value}});o.textContent=r.status+"\n"+await r.text()}</script></body></html>
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SHWE SHAN Admin</title>
+  <style>
+    body { background:#111; color:#f5f5f5; font-family:system-ui,sans-serif; padding:24px; max-width:760px; margin:0 auto; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    input { padding:10px; border-radius:8px; border:1px solid #3a3a3a; background:#0d0d0d; color:#fff; flex:1; min-width:220px; }
+    button { padding:10px 14px; border-radius:8px; border:0; background:#f5c542; color:#111; font-weight:700; cursor:pointer; }
+    button.approve { background:#38d996; }
+    .item { background:#1b1b1b; border:1px solid #2e2e2e; border-radius:10px; padding:14px; margin-bottom:10px; }
+    pre { background:#0b0b0b; padding:12px; border-radius:8px; overflow:auto; white-space:pre-wrap; color:#9ef0b8; }
+    a { color:#f5c542; }
+  </style>
+</head>
+<body>
+  <h2>SHWE SHAN Admin</h2>
+  <div class="row">
+    <input id="apiBase" value="https://venerable-pudding-75ea64.netlify.app/.netlify/functions" />
+    <input id="adminKey" type="password" placeholder="Admin secret / key (if required)" />
+    <button type="button" onclick="loadRequests()">Load Requests</button>
+  </div>
+  <pre id="status">Ready.</pre>
+  <div id="list"></div>
+  <p><a href="/">Back to Wallet</a></p>
+
+  <script>
+    function headers() {
+      const h = { "Content-Type": "application/json" };
+      const key = document.getElementById("adminKey").value.trim();
+      if (key) {
+        h["x-admin-key"] = key;
+        h["Authorization"] = `Bearer ${key}`;
+      }
+      return h;
+    }
+
+    async function loadRequests() {
+      const base = document.getElementById("apiBase").value.trim().replace(/\/+$/, "");
+      const status = document.getElementById("status");
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+      try {
+        const res = await fetch(`${base}/admin-requests`, { headers: headers() });
+        const text = await res.text();
+        status.textContent = `${res.status}: ${text}`;
+        let data;
+        try { data = JSON.parse(text); } catch { return; }
+        const items = Array.isArray(data) ? data : (data.requests || data.items || data.data || []);
+        if (!Array.isArray(items) || items.length === 0) {
+          list.innerHTML = "<p>No pending requests found.</p>";
+          return;
+        }
+        for (const req of items) {
+          const id = req.id || req.requestId || req._id || "";
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <div><strong>ID:</strong> ${id} | <strong>UID:</strong> ${req.uid || ""} | <strong>Amount:</strong> ${req.amount || ""} | <strong>Status:</strong> ${req.status || ""}</div>
+            <pre>${JSON.stringify(req, null, 2)}</pre>
+            <button type="button" class="approve" onclick="approveReq('${id}')">Approve</button>
+          `;
+          list.appendChild(div);
+        }
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function approveReq(id) {
+      const base = document.getElementById("apiBase").value.trim().replace(/\/+$/, "");
+      const status = document.getElementById("status");
+      try {
+        const res = await fetch(`${base}/admin-approve`, {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({ id, requestId: id, action: "approve" })
+        });
+        const text = await res.text();
+        status.textContent = `Approve ${res.status}: ${text}`;
+        loadRequests();
+      } catch (err) {
+        status.textContent = `Approve Error: ${err.message}`;
+      }
+    }
+
+    loadRequests();
+  </script>
+</body>
+</html>
