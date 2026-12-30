@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -15,14 +15,12 @@
 </head>
 <body>
   <h2>SHWE SHAN Wallet</h2>
-
   <div class="card">
     <label>UID</label>
     <input id="uid" value="user_001" />
     <button type="button" onclick="loadMe()">Sync Balance</button>
     <pre id="out">Loading...</pre>
   </div>
-
   <div class="card">
     <h3>Deposit Request</h3>
     <label>Channel</label>
@@ -34,24 +32,17 @@
     <button type="button" onclick="sendDeposit()">Submit Pending</button>
     <pre id="depOut"></pre>
   </div>
-
   <p><a href="/admin.html">Open Admin Panel</a></p>
-
   <script>
     const API = "https://venerable-pudding-75ea64.netlify.app/.netlify/functions";
-
     async function loadMe() {
       const uid = encodeURIComponent(document.getElementById("uid").value.trim() || "user_001");
       const out = document.getElementById("out");
       try {
         const res = await fetch(`${API}/wallet-me?uid=${uid}`);
-        const text = await res.text();
-        out.textContent = `${res.status}: ${text}`;
-      } catch (err) {
-        out.textContent = `Error: ${err.message}`;
-      }
+        out.textContent = `${res.status}: ${await res.text()}`;
+      } catch (err) { out.textContent = `Error: ${err.message}`; }
     }
-
     async function sendDeposit() {
       const depOut = document.getElementById("depOut");
       const payload = {
@@ -67,13 +58,9 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        const text = await res.text();
-        depOut.textContent = `${res.status}: ${text}`;
-      } catch (err) {
-        depOut.textContent = `Error: ${err.message}`;
-      }
+        depOut.textContent = `${res.status}: ${await res.text()}`;
+      } catch (err) { depOut.textContent = `Error: ${err.message}`; }
     }
-
     loadMe();
   </script>
 </body>
