@@ -1,4 +1,4 @@
-﻿const { db, admin, corsHeaders, handleOptions } = require('./_db');
+const { db, admin, corsHeaders, handleOptions } = require('../lib/_db');
 exports.handler = async (event) => {
   const opt = handleOptions(event); if (opt) return opt;
   if (event.httpMethod !== 'POST') return { statusCode: 405, headers: corsHeaders, body: JSON.stringify({ error: 'Method not allowed' }) };
