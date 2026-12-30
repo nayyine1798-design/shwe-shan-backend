@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import admin from "firebase-admin";
-import { getDb } from "./_firebase.js";
+import { getDb } from "../lib/_firebase.js";
 
 function timingSafeEqualStr(a, b) {
   if (typeof a !== "string" || typeof b !== "string") return false;
