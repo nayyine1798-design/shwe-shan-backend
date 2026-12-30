@@ -1,0 +1,24 @@
+﻿<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SHWE SHAN</title>
+</head>
+<body style="background:#111;color:#fff;font-family:sans-serif;padding:24px;">
+  <h2>SHWE SHAN Wallet</h2>
+  <p>UID: <input id="uid" value="user_001" /></p>
+  <button onclick="loadMe()">Sync Balance</button>
+  <pre id="out"></pre>
+  <p><a href="/admin.html" style="color:#f5c542;">Open Admin</a></p>
+  <script>
+    const API = "https://venerable-pudding-75ea64.netlify.app/.netlify/functions";
+    async function loadMe() {
+      const uid = encodeURIComponent(document.getElementById("uid").value || "user_001");
+      const res = await fetch(`${API}/wallet-me?uid=${uid}`);
+      document.getElementById("out").textContent = await res.text();
+    }
+    loadMe();
+  </script>
+</body>
+</html>
