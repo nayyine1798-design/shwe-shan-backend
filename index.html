@@ -1,67 +1,1047 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="my">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SHWE SHAN Wallet</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHWE SHAN — Online Slot & Wallet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800;900&family=Padauk:wght@700;800&display=swap" rel="stylesheet" />
   <style>
-    body { background:#111; color:#f5f5f5; font-family:system-ui,sans-serif; padding:24px; max-width:520px; margin:0 auto; }
-    .card { background:#1b1b1b; border:1px solid #2e2e2e; border-radius:12px; padding:16px; margin-bottom:16px; }
-    input { width:100%; box-sizing:border-box; padding:10px; margin:6px 0 12px; border-radius:8px; border:1px solid #3a3a3a; background:#0d0d0d; color:#fff; }
-    button { padding:10px 16px; border-radius:8px; border:0; background:#f5c542; color:#111; font-weight:700; cursor:pointer; }
-    pre { background:#0b0b0b; padding:12px; border-radius:8px; overflow:auto; white-space:pre-wrap; word-break:break-word; color:#9ef0b8; }
-    a { color:#f5c542; }
+    :root {
+      --bg: #0b0906;
+      --panel: #17120b;
+      --card: #22190c;
+      --gold-1: #f7d358;
+      --gold-2: #c98a16;
+      --text: #fff7df;
+      --muted: #cbb786;
+      --border: rgba(247, 211, 88, 0.28);
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --font-my: "Padauk", system-ui, sans-serif;
+      --font-num: "Cinzel", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-my);
+      background: radial-gradient(circle at top, #281c09 0%, var(--bg) 60%);
+      color: var(--text);
+      padding: 14px 12px 86px;
+    }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    .top-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .brand { font-family: var(--font-num); font-weight: 900; letter-spacing: 0.08em; font-size: 1.05rem; line-height: 1.1; color: var(--gold-1); }
+    .wallet-pill { padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+    .guest-chip { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: linear-gradient(180deg, #332309, #191105); color: var(--gold-1); font-weight: 800; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+
+    .ai-box { border-radius: 16px; padding: 14px; background: linear-gradient(145deg, #2d160b 0%, #160d07 65%, #3d1d09 100%); border: 1.5px solid rgba(247, 211, 88, 0.55); margin-bottom: 12px; }
+    .ai-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .ai-title { font-size: 0.94rem; font-weight: 800; color: var(--gold-1); line-height: 1.3; }
+    .ai-timer { padding: 4px 9px; border-radius: 999px; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45); color: #86efac; font-size: 0.74rem; font-weight: 800; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .ai-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ai-card { border-radius: 12px; padding: 8px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(247, 211, 88, 0.35); cursor: pointer; text-align: center; min-width: 0; overflow: hidden; }
+    .ai-prob { display: inline-block; font-size: 0.68rem; font-weight: 800; color: #181003; background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); padding: 2px 7px; border-radius: 999px; margin-bottom: 5px; }
+    .ai-art { width: 100%; height: 60px; border-radius: 9px; overflow: hidden; margin-bottom: 5px; }
+    .ai-art svg { width: 100%; height: 100%; display: block; }
+    .ai-name { font-size: 0.76rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ai-bar { margin-top: 6px; height: 5px; border-radius: 999px; background: rgba(0, 0, 0, 0.45); overflow: hidden; }
+    .ai-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #facc15); }
+
+    .status-strip { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); font-size: 0.82rem; margin-bottom: 10px; color: var(--muted); }
+    .live-dot { color: var(--ok); font-weight: 800; }
+
+    .search-wrap { margin-bottom: 10px; }
+    .search-input { width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.9rem; margin: 0; }
+
+    .cats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 12px; }
+    .cat-btn { padding: 8px 3px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); font-size: 0.72rem; font-weight: 700; cursor: pointer; min-width: 0; }
+    .cat-btn.active { background: linear-gradient(180deg, var(--gold-1), var(--gold-2)); color: #181003; border-color: transparent; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .game-card {
+      position: relative; border-radius: 14px; min-height: 148px; min-width: 0; overflow: hidden;
+      border: 1.5px solid rgba(254, 240, 138, 0.45); cursor: pointer; background: #140d07;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .game-bg-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+    .game-bg-art svg { width: 100%; height: 100%; display: block; }
+    .game-overlay {
+      position: relative; z-index: 1; height: 100%; padding: 8px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.82) 100%);
+    }
+    .game-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.62rem; font-weight: 800; color: #fef08a; min-width: 0; }
+    .game-tag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(0,0,0,0.55); padding: 2px 5px; border-radius: 999px; }
+    .fav-btn { background: rgba(0, 0, 0, 0.62); color: #fef08a; border: 1px solid rgba(254,240,138,0.35); border-radius: 999px; padding: 2px 6px; font-size: 0.62rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+    .game-name { font-size: 0.78rem; font-weight: 800; text-align: center; line-height: 1.2; color: #fff7df; text-shadow: 0 2px 8px rgba(0,0,0,0.95); }
+
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(16, 12, 6, 0.96); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 4px; z-index: 20; }
+    .nav-btn { background: none; border: 0; color: var(--muted); font-size: 0.74rem; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 0; }
+    .nav-btn.active { color: var(--gold-1); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 12px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; background: linear-gradient(180deg, #241409 0%, #120c06 100%); border: 2px solid rgba(247, 211, 88, 0.55); border-radius: 18px; padding: 16px; }
+    .modal-backdrop.fullscreen { padding: 0; align-items: stretch; }
+    .modal-backdrop.fullscreen .modal {
+      max-width: none; width: 100vw; height: 100dvh; max-height: 100dvh;
+      border-radius: 0; border: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 8px 10px 10px;
+    }
+
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .modal-head h2 { margin: 0; font-size: 0.98rem; color: var(--gold-1); }
+    .close-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-weight: 700; font-size: 0.78rem; }
+
+    .slot-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; flex-wrap: wrap; }
+    .pill-badge { padding: 2px 8px; border-radius: 999px; background: rgba(247, 211, 88, 0.16); border: 1px solid var(--border); color: var(--gold-1); font-size: 0.7rem; font-weight: 800; }
+    .pill-badge.respin { background: rgba(239, 68, 68, 0.28); border-color: #fca5a5; color: #fef08a; }
+    .pill-badge.fs { background: rgba(168, 85, 247, 0.28); border-color: #e9d5ff; color: #fef08a; }
+    .sound-toggle { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--gold-1); font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+
+    .big-win-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 12px; border-radius: 10px; margin-bottom: 6px;
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.78), rgba(180, 83, 9, 0.78));
+      border: 1.5px solid rgba(254, 240, 138, 0.75);
+    }
+    .big-win-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; color: #fef08a; }
+    .big-win-amount { font-family: var(--font-num); font-size: 1.45rem; font-weight: 900; color: #ffffff; text-shadow: 0 0 14px rgba(250, 204, 21, 0.9); font-variant-numeric: tabular-nums; }
+    .big-win-amount.pop { animation: winPop 0.45s ease-out; }
+    @keyframes winPop {
+      0% { transform: scale(0.85); color: #fef08a; }
+      60% { transform: scale(1.18); color: #86efac; }
+      100% { transform: scale(1); color: #ffffff; }
+    }
+
+    .charge-wrap { background: rgba(0, 0, 0, 0.45); border: 1px solid var(--border); border-radius: 999px; height: 7px; overflow: hidden; margin-bottom: 6px; }
+    .charge-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444, #fde047); transition: width 0.35s ease; }
+
+    .slot-board {
+      position: relative;
+      background: var(--cab-bg, linear-gradient(180deg, #5b1111 0%, #240909 25%, #0c0804 100%));
+      border: 2.5px solid var(--cab-border, var(--gold-1));
+      border-radius: 14px; padding: 6px; margin-bottom: 6px; overflow: hidden;
+      flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .slot-board.buffalo-cab {
+      background: linear-gradient(180deg, #7c2d12 0%, #451a03 35%, #1c1917 100%);
+      border: 4px solid #d97706;
+      box-shadow: inset 0 0 0 2px #fde68a, 0 0 24px rgba(217, 119, 6, 0.35);
+    }
+    .slot-board.shake-buffalo { animation: cabShake 0.4s ease-in-out 4; }
+    .slot-board.shake-mayan { animation: cabStep 0.45s steps(3) 3; }
+    .slot-board.shake-royal { animation: cabPulse 0.45s ease-in-out 3; }
+    .slot-board.shake-neon { animation: cabTilt 0.35s ease-in-out 4; }
+    .slot-board.shake-jade { animation: cabSlide 0.45s ease-in-out 3; }
+    .slot-board.shake-ocean { animation: cabWave 0.55s ease-in-out 3; }
+    @keyframes cabShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px) rotate(-0.6deg)} 75%{transform:translateX(8px) rotate(0.6deg)} }
+    @keyframes cabStep { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    @keyframes cabPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.018)} }
+    @keyframes cabTilt { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-1.2deg)} 75%{transform:rotate(1.2deg)} }
+    @keyframes cabSlide { 0%,100%{transform:translateX(0)} 50%{transform:translateX(7px)} }
+    @keyframes cabWave { 0%,100%{transform:translateY(0) rotate(0)} 33%{transform:translateY(-5px) rotate(-0.8deg)} 66%{transform:translateY(5px) rotate(0.8deg)} }
+
+    .cabinet-banner { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 5px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; color: #fde68a; }
+    .jp-badge { background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b); border: 1px solid var(--gold-1); padding: 2px 7px; border-radius: 999px; color: #fff7df; font-size: 0.66rem; }
+    #slotCanvas { width: 100%; height: 100%; flex: 1; min-height: 0; display: block; border-radius: 10px; border: 1px solid rgba(247, 211, 88, 0.45); }
+
+    .controls-compact { display: flex; flex-direction: column; gap: 5px; }
+    .bet-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .bet-chip { padding: 5px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 800; font-size: 0.74rem; cursor: pointer; }
+    .bet-chip.active { background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); color: #181003; border-color: transparent; }
+    .custom-bet-row { display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 4px 8px; }
+    .custom-bet-row span { font-size: 0.72rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    #customBetInput { flex: 1; margin: 0; padding: 4px 8px; font-size: 0.82rem; font-weight: 800; color: var(--gold-1); text-align: right; background: transparent; border: 0; }
+
+    .spin-btn { width: 100%; padding: 9px; border-radius: 11px; border: 1.5px solid #fef08a; background: linear-gradient(180deg, #fde047 0%, #d97706 55%, #9a3412 100%); color: #1b0c02; font-size: 0.96rem; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; }
+    .spin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .controls-compact.buffalo-mode {
+      flex-direction: row; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(180deg, #451a03 0%, #1c0c04 100%);
+      border: 2px solid #d97706; border-radius: 14px; padding: 6px 10px;
+    }
+    .controls-compact.buffalo-mode .buffalo-left { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .controls-compact.buffalo-mode .spin-btn.round-spin {
+      width: 74px; height: 74px; min-width: 74px; border-radius: 999px; padding: 0;
+      border: 3px solid #fef08a;
+      background: radial-gradient(circle at 35% 30%, #fde047 0%, #d97706 60%, #78350f 100%);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.55), inset 0 2px 6px rgba(255,255,255,0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.72rem; line-height: 1.05; letter-spacing: 0.02em;
+    }
+    .controls-compact.buffalo-mode .spin-btn.round-spin.spinning-anim svg { animation: roundSpinRot 0.7s linear infinite; }
+    @keyframes roundSpinRot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .bank-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .field-label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .field-input { width: 100%; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--border); font-size: 0.9rem; }
+    .btn-gold { padding: 9px 13px; border-radius: 9px; border: 0; background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); color: #181003; font-weight: 800; cursor: pointer; font-size: 0.85rem; }
+    .msg { margin-top: 6px; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; display: none; }
+    .msg.ok { display: block; background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+    .msg.err { display: block; background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
   </style>
 </head>
 <body>
-  <h2>SHWE SHAN Wallet</h2>
-  <div class="card">
-    <label>UID</label>
-    <input id="uid" value="user_001" />
-    <button type="button" onclick="loadMe()">Sync Balance</button>
-    <pre id="out">Loading...</pre>
+  <div class="wrap">
+    <div class="top-header">
+      <div class="brand">SHWE<br/>SHAN</div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <div class="wallet-pill"><span id="guestIdText">user_001</span> · <span id="balanceText">0</span></div>
+        <button class="guest-chip" id="openGuestTopBtn" type="button">Account</button>
+      </div>
+    </div>
+
+    <section class="ai-box">
+      <div class="ai-head">
+        <div class="ai-title">AI ခန့်မှန်းချက် အနိုင်ရနိုင်ခြေ အများဆုံး Game များ</div>
+        <div class="ai-timer" id="aiTimerText">05:00</div>
+      </div>
+      <div class="ai-grid" id="aiPickGrid"></div>
+    </section>
+
+    <div class="status-strip">
+      <span><span class="live-dot">●</span> <span id="configMeta">Online Wallet Ready</span></span>
+      <span id="activeCountText">0.3% Base WR</span>
+    </div>
+
+    <div class="search-wrap hidden" id="searchWrap">
+      <input class="search-input" id="gameSearchInput" type="search" placeholder="ဂိမ်းအမည် ရှာရန်..." />
+    </div>
+
+    <div class="cats" id="catBar">
+      <button class="cat-btn active" data-cat="all" type="button">ဟော့</button>
+      <button class="cat-btn" data-cat="slot" type="button">စလော့</button>
+      <button class="cat-btn" data-cat="fish" type="button">ငါးပစ်</button>
+      <button class="cat-btn" data-cat="casino" type="button">ကာစီနို</button>
+      <button class="cat-btn" data-cat="fav" type="button">ကြိုက်</button>
+      <button class="cat-btn" data-cat="search" type="button">ရှာရန်</button>
+    </div>
+
+    <div class="grid" id="gameGrid"></div>
   </div>
-  <div class="card">
-    <h3>Deposit Request</h3>
-    <label>Channel</label>
-    <input id="channel" value="KBZPay" />
-    <label>Amount (MMK)</label>
-    <input id="amount" type="number" value="10000" />
-    <label>Last 6 Digits / TxRef</label>
-    <input id="tx" value="223344" />
-    <button type="button" onclick="sendDeposit()">Submit Pending</button>
-    <pre id="depOut"></pre>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="navHome" type="button"><span>ပင်မ</span></button>
+    <button class="nav-btn" id="navDeposit" type="button"><span>ငွေသွင်း</span></button>
+    <button class="nav-btn" id="navWithdraw" type="button"><span>ငွေထုတ်</span></button>
+    <button class="nav-btn" id="navGuest" type="button"><span>Account</span></button>
+  </nav>
+
+  <!-- Slot Modal -->
+  <div class="modal-backdrop fullscreen" id="slotModal">
+    <div class="modal">
+      <div>
+        <div class="modal-head">
+          <h2 id="slotTitle">Wild West Gold</h2>
+          <button class="close-btn" data-close="slotModal" type="button">ထွက်ရန်</button>
+        </div>
+        <div class="slot-toolbar">
+          <span>Balance: <strong id="slotBalanceText" style="color:var(--gold-1);">0</strong></span>
+          <span class="pill-badge" id="freeSpinBadge">FS: 0</span>
+          <button class="sound-toggle" id="soundToggleBtn" type="button">SFX ON</button>
+        </div>
+        <div class="big-win-strip">
+          <span class="big-win-label" id="bigWinTag">အနိုင်ရရှိသည်</span>
+          <span class="big-win-amount" id="slotLastWinText">0</span>
+        </div>
+        <div class="charge-wrap"><div class="charge-fill" id="chargeFill"></div></div>
+      </div>
+
+      <div class="slot-board" id="slotBoard">
+        <div class="cabinet-banner">
+          <span id="cabinetLabel">WILD WEST GOLD · 5×3 · 0.3% WR</span>
+          <span class="jp-badge" id="cabinetMultBadge">6-COIN 2% · 3-SCATTER 0.5%</span>
+        </div>
+        <canvas id="slotCanvas" width="640" height="440"></canvas>
+      </div>
+
+      <div class="controls-compact" id="controlsCompact">
+        <div class="buffalo-left" id="buffaloLeft">
+          <div class="bet-row" id="betRow">
+            <button class="bet-chip active" data-bet="100" type="button">100</button>
+            <button class="bet-chip" data-bet="500" type="button">500</button>
+            <button class="bet-chip" data-bet="1000" type="button">1,000</button>
+            <button class="bet-chip" data-bet="5000" type="button">5,000</button>
+          </div>
+          <div class="custom-bet-row">
+            <span>ထိုးကြေး (Min 100):</span>
+            <input id="customBetInput" type="number" min="100" step="100" value="100" inputmode="numeric" />
+          </div>
+        </div>
+        <button class="spin-btn" id="spinBtn" type="button">
+          <svg id="roundSpinIcon" class="hidden" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1c0c04" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span id="spinBtnLabel">SPIN</span>
+        </button>
+        <div class="msg" id="slotMsg"></div>
+      </div>
+    </div>
   </div>
-  <p><a href="/admin.html">Open Admin Panel</a></p>
+
+  <!-- Online Wallet Modal (KPay / WavePay Deposit & Withdraw) -->
+  <div class="modal-backdrop" id="walletModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="walletModalTitle">ငွေသွင်း / ငွေထုတ် (Online)</h2>
+        <button class="close-btn" data-close="walletModal" type="button">ပိတ်ရန်</button>
+      </div>
+
+      <div class="bank-card">
+        <div>User ID: <strong id="walletUidText" style="color:var(--gold-1);">user_001</strong></div>
+        <div>Online Balance: <strong id="walletOnlineBalance">0</strong></div>
+        <div id="walletApiStatus" style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Checking API...</div>
+      </div>
+
+      <div class="bank-card">
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <button class="btn-gold" id="tabDepositBtn" type="button" style="flex:1;">ငွေသွင်း</button>
+          <button class="close-btn" id="tabWithdrawBtn" type="button" style="flex:1;">ငွေထုတ်</button>
+        </div>
+
+        <label class="field-label" for="payChannel">Channel</label>
+        <select class="field-input" id="payChannel">
+          <option value="KPay">KBZPay (KPay)</option>
+          <option value="WavePay">WavePay</option>
+        </select>
+
+        <label class="field-label" for="txAmountInput">ပမာဏ (MMK)</label>
+        <input class="field-input" id="txAmountInput" type="number" min="1000" step="100" value="10000" />
+
+        <div id="depositExtraFields">
+          <label class="field-label" for="txRefInput">Transaction / Last 6 Digits</label>
+          <input class="field-input" id="txRefInput" type="text" placeholder="e.g. 123456" />
+        </div>
+
+        <div id="withdrawExtraFields" class="hidden">
+          <label class="field-label" for="txPhoneInput">ထုတ်ယူမည့် ဖုန်းနံပါတ်</label>
+          <input class="field-input" id="txPhoneInput" type="tel" placeholder="09xxxxxxxxx" />
+        </div>
+
+        <button class="btn-gold" id="submitTxBtn" type="button" style="width:100%;">ငွေသွင်း Request တင်ရန် (Pending)</button>
+        <div class="msg" id="walletTxMsg"></div>
+      </div>
+
+      <div class="bank-card">
+        <div style="font-weight:800;margin-bottom:6px;color:var(--gold-1);">Request History</div>
+        <div id="txHistoryList" style="font-size:0.8rem;color:var(--muted);">No requests yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Modal -->
+  <div class="modal-backdrop" id="guestModal">
+    <div class="modal">
+      <div class="modal-head"><h2>Online Account</h2><button class="close-btn" data-close="guestModal" type="button">ပိတ်ရန်</button></div>
+      <div class="bank-card">
+        <label class="field-label" for="uidInput">User ID</label>
+        <input class="field-input" id="uidInput" type="text" value="user_001" />
+        <label class="field-label" for="apiBaseInput">Netlify Functions Base URL</label>
+        <input class="field-input" id="apiBaseInput" type="text" placeholder="https://venerable-pudding-75ea64.netlify.app/.netlify/functions" />
+        <button class="btn-gold" id="saveAccountBtn" type="button" style="width:100%;">Save & Sync Balance</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const API = "https://venerable-pudding-75ea64.netlify.app/.netlify/functions";
-    async function loadMe() {
-      const uid = encodeURIComponent(document.getElementById("uid").value.trim() || "user_001");
-      const out = document.getElementById("out");
-      try {
-        const res = await fetch(`${API}/wallet-me?uid=${uid}`);
-        out.textContent = `${res.status}: ${await res.text()}`;
-      } catch (err) { out.textContent = `Error: ${err.message}`; }
+    const MIN_BET = 100;
+    const TARGET_WIN_RATE = 0.003;
+    const SCATTER_6FS_RATE = 0.005;
+    const COIN_RESPIN_RATE = 0.02;
+    const WILD_RATE = 0.005;
+    const TEASER_COIN_RATE = 0.16;
+    const TEASER_SCATTER_RATE = 0.14;
+    const COIN_VALUES = [100, 200, 500];
+
+    const GAMES = [
+      { id: "wild_west", name: "Wild West Gold", tag: "WESTERN", art: "west", c1: "#7f1d1d", c2: "#f59e0b", cat: "slot", multBoost: 1.0, cols: 5, theme: "buffalo" },
+      { id: "buffalo", name: "Charge Buffalo", tag: "HORN", art: "horn", c1: "#450a0a", c2: "#ef4444", cat: "slot", multBoost: 1.0, cols: 5, theme: "buffalo" },
+      { id: "buffalo_pro", name: "Buffalo Stampede Pro", tag: "PRO", art: "horn", c1: "#290606", c2: "#facc15", cat: "slot", multBoost: 1.1, cols: 5, theme: "buffalo" },
+      { id: "mayan", name: "Mayan Gold", tag: "PYRAMID", art: "pyramid", c1: "#052e16", c2: "#22c55e", cat: "slot", multBoost: 1.05, cols: 5, theme: "mayan" },
+      { id: "roma", name: "Roma X", tag: "ROMAN", art: "arch", c1: "#3b0764", c2: "#e879f9", cat: "slot", multBoost: 1.1, cols: 5, theme: "royal" },
+      { id: "super_ace", name: "Super Ace", tag: "CARDS", art: "cards", c1: "#1e1b4b", c2: "#60a5fa", cat: "slot", multBoost: 1.1, cols: 5, theme: "royal" },
+      { id: "sugar_rush", name: "Sugar Rush", tag: "CANDY", art: "candy", c1: "#831843", c2: "#f472b6", cat: "slot", multBoost: 1.0, cols: 5, theme: "neon" },
+      { id: "mahjong2", name: "Mahjong Ways 2", tag: "JADE", art: "jade", c1: "#022c22", c2: "#34d399", cat: "slot", multBoost: 1.05, cols: 5, theme: "jade" },
+      { id: "bonanza", name: "Sweet Bonanza", tag: "GEMS", art: "gems", c1: "#701a75", c2: "#fb7185", cat: "slot", multBoost: 1.05, cols: 5, theme: "neon" },
+      { id: "olympus", name: "Gates of Olympus", tag: "ZEUS", art: "bolt", c1: "#2e1065", c2: "#c084fc", cat: "slot", multBoost: 1.1, cols: 5, theme: "royal" },
+      { id: "money_coming", name: "Money Coming", tag: "CASH", art: "cash", c1: "#042f2e", c2: "#fde047", cat: "slot", multBoost: 1.0, cols: 3, theme: "jade" },
+      { id: "poker", name: "Poker Win", tag: "POKER", art: "cards", c1: "#172554", c2: "#f87171", cat: "casino", multBoost: 1.05, cols: 3, theme: "royal" },
+      { id: "king", name: "Fortune King", tag: "CROWN", art: "crown", c1: "#451a03", c2: "#fbbf24", cat: "slot", multBoost: 1.0, cols: 5, theme: "royal" },
+      { id: "genie", name: "Golden Genie", tag: "GENIE", art: "lamp", c1: "#500724", c2: "#f9a8d4", cat: "slot", multBoost: 1.0, cols: 5, theme: "neon" },
+      { id: "gems", name: "Fortune Gems 2", tag: "PRISM", art: "gems", c1: "#083344", c2: "#22d3ee", cat: "slot", multBoost: 1.0, cols: 3, theme: "jade" },
+      { id: "roulette", name: "Roulette", tag: "WHEEL", art: "wheel", c1: "#3b0764", c2: "#f43f5e", cat: "casino", multBoost: 1.1, cols: 3, theme: "royal" },
+      { id: "ocean", name: "Ocean King", tag: "OCEAN", art: "wave", c1: "#082f49", c2: "#38bdf8", cat: "fish", multBoost: 1.0, cols: 3, theme: "ocean" },
+      { id: "dragon", name: "Dragon Boss", tag: "DRAGON", art: "wave", c1: "#0c4a6e", c2: "#f97316", cat: "fish", multBoost: 1.05, cols: 3, theme: "ocean" },
+      { id: "event", name: "Spin Event", tag: "EVENT", art: "candy", c1: "#4c0519", c2: "#fbbf24", cat: "fav", multBoost: 1.0, cols: 5, theme: "neon" }
+    ];
+
+    function makeGameArtSvg(g) {
+      const id = `g_${g.id}`;
+      let motif = "";
+      if (g.art === "west") motif = `<circle cx="90" cy="46" r="24" fill="${g.c2}" opacity="0.35"/><polygon points="90,22 97,39 115,39 100,50 106,67 90,56 74,67 80,50 65,39 83,39" fill="${g.c2}"/><rect x="34" y="92" width="12" height="44" rx="5" fill="#14532d"/><rect x="134" y="96" width="12" height="40" rx="5" fill="#14532d"/>`;
+      else if (g.art === "horn") motif = `<path d="M24,95 Q45,35 90,55 Q135,35 156,95 Q122,82 90,118 Q58,82 24,95 Z" fill="${g.c2}" opacity="0.88"/><circle cx="90" cy="64" r="14" fill="#1c0a06"/>`;
+      else if (g.art === "pyramid") motif = `<polygon points="90,28 158,136 22,136" fill="${g.c2}" opacity="0.82"/><line x1="48" y1="95" x2="132" y2="95" stroke="#052e16" stroke-width="5"/><circle cx="90" cy="70" r="13" fill="#fef08a"/>`;
+      else if (g.art === "arch") motif = `<path d="M36,142 L36,78 A54,54 0 0,1 144,78 L144,142" fill="none" stroke="${g.c2}" stroke-width="11"/><polygon points="90,34 110,62 70,62" fill="#fde047"/>`;
+      else if (g.art === "cards") motif = `<rect x="44" y="42" width="54" height="78" rx="8" transform="rotate(-12 71 81)" fill="#fff7df"/><rect x="82" y="42" width="54" height="78" rx="8" transform="rotate(12 109 81)" fill="${g.c2}"/>`;
+      else if (g.art === "candy") motif = `<circle cx="90" cy="82" r="36" fill="${g.c2}" opacity="0.85"/><circle cx="90" cy="82" r="20" fill="#fef08a"/><circle cx="48" cy="48" r="10" fill="#fde047"/><circle cx="134" cy="114" r="12" fill="#38bdf8"/>`;
+      else if (g.art === "jade") motif = `<rect x="42" y="34" width="96" height="108" rx="14" fill="${g.c2}" opacity="0.85"/><circle cx="90" cy="88" r="26" fill="#022c22"/><circle cx="90" cy="88" r="11" fill="#fef08a"/>`;
+      else if (g.art === "gems") motif = `<polygon points="90,30 142,74 90,142 38,74" fill="${g.c2}" opacity="0.88"/><polygon points="90,48 118,74 90,116 62,74" fill="#fff7df" opacity="0.55"/>`;
+      else if (g.art === "bolt") motif = `<polygon points="104,26 52,92 88,92 74,148 130,78 94,78" fill="${g.c2}"/>`;
+      else if (g.art === "cash") motif = `<circle cx="90" cy="84" r="42" fill="${g.c2}" opacity="0.85"/><rect x="52" y="68" width="76" height="32" rx="6" fill="#042f2e"/>`;
+      else if (g.art === "crown") motif = `<polygon points="30,122 38,50 72,88 90,34 108,88 142,50 150,122" fill="${g.c2}"/>`;
+      else if (g.art === "lamp") motif = `<ellipse cx="90" cy="108" rx="46" ry="20" fill="${g.c2}"/><path d="M56,104 Q90,54 134,82" fill="none" stroke="#fef08a" stroke-width="10"/>`;
+      else if (g.art === "wheel") motif = `<circle cx="90" cy="84" r="44" fill="none" stroke="${g.c2}" stroke-width="12" stroke-dasharray="16 8"/><circle cx="90" cy="84" r="16" fill="#fde047"/>`;
+      else motif = `<path d="M0,96 Q45,56 90,96 T180,96 L180,170 L0,170 Z" fill="${g.c2}" opacity="0.72"/><circle cx="132" cy="48" r="18" fill="#fef08a" opacity="0.85"/>`;
+      return `<svg viewBox="0 0 180 170" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${g.c1}"/><stop offset="100%" stop-color="#090604"/></linearGradient></defs><rect width="180" height="170" fill="url(#${id})"/>${motif}</svg>`;
     }
-    async function sendDeposit() {
-      const depOut = document.getElementById("depOut");
-      const payload = {
-        uid: document.getElementById("uid").value.trim() || "user_001",
-        type: "deposit",
-        channel: document.getElementById("channel").value.trim() || "KBZPay",
-        amount: Number(document.getElementById("amount").value || 0),
-        txRef: document.getElementById("tx").value.trim()
-      };
+
+    const THEMES = {
+      buffalo: { bg: "linear-gradient(180deg, #5b1111 0%, #240909 25%, #0c0804 100%)", border: "#38bdf8", canvasBg: "#120905", motion: "bounce", shakeClass: "shake-buffalo", set: "buffalo" },
+      mayan:   { bg: "linear-gradient(180deg, #14532d 0%, #052e16 30%, #06130b 100%)", border: "#4ade80", canvasBg: "#07180d", motion: "step", shakeClass: "shake-mayan", set: "mayan" },
+      royal:   { bg: "linear-gradient(180deg, #3b0764 0%, #1e1b4b 35%, #090814 100%)", border: "#facc15", canvasBg: "#0c0a1d", motion: "sweep", shakeClass: "shake-royal", set: "royal" },
+      neon:    { bg: "linear-gradient(180deg, #831843 0%, #3b0764 35%, #0d0714 100%)", border: "#f472b6", canvasBg: "#15091c", motion: "turbo", shakeClass: "shake-neon", set: "neon" },
+      jade:    { bg: "linear-gradient(180deg, #065f46 0%, #022c22 35%, #04120f 100%)", border: "#34d399", canvasBg: "#051914", motion: "smooth", shakeClass: "shake-jade", set: "jade" },
+      ocean:   { bg: "linear-gradient(180deg, #0c4a6e 0%, #082f49 35%, #04131e 100%)", border: "#38bdf8", canvasBg: "#051724", motion: "wave", shakeClass: "shake-ocean", set: "ocean" }
+    };
+
+    const SYMBOLS = [
+      { code: "WILD",    value: 5.25, accent: "#fde047" },
+      { code: "SCATTER", value: 2.8,  accent: "#ef4444" },
+      { code: "KING",    value: 3.5,  accent: "#facc15" },
+      { code: "GEM",     value: 2.1,  accent: "#67e8f9" },
+      { code: "DRAG",    value: 1.4,  accent: "#fb7185" },
+      { code: "COIN",    value: 1.05, accent: "#dc2626" }
+    ];
+
+    function getStreakMultiplier(streak) {
+      if (streak >= 6) return 4;
+      if (streak === 5) return 2;
+      if (streak === 4) return 1.5;
+      if (streak === 3) return 1;
+      return 0;
+    }
+
+    let soundEnabled = localStorage.getItem("shwe_sfx_enabled") !== "0";
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone(freq, dur, type = "triangle", gainVal = 0.14, delay = 0) {
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const now = ctx.currentTime + delay, osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + dur + 0.03);
+    }
+    function sfxSpin() { playTone(210, 0.09, "sawtooth", 0.09, 0); playTone(360, 0.12, "triangle", 0.1, 0.06); }
+    function sfxStop(i) { playTone([160, 195, 230, 265, 310][i] || 200, 0.12, "square", 0.09, 0); }
+    function sfxFeature2Sec(kind = "scatter") {
+      const notes = kind === "scatter"
+        ? [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5, 1567.98]
+        : [440, 554.37, 659.25, 880, 659.25, 880, 1108.73, 1318.5];
+      notes.forEach((f, i) => playTone(f, 0.34, kind === "scatter" ? "sawtooth" : "triangle", 0.15, i * 0.22));
+    }
+    function sfxWin(big = false) {
+      (big ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [587.33, 880]).forEach((f, i) => playTone(f, 0.24, "triangle", 0.13, i * 0.07));
+    }
+
+    const DEFAULT_API_BASE = "https://venerable-pudding-75ea64.netlify.app/.netlify/functions";
+    let ONLINE_USER_ID = localStorage.getItem("shwe_online_uid") || "user_001";
+    let ONLINE_API_BASE = localStorage.getItem("shwe_api_base") || window.SHWE_API_BASE || DEFAULT_API_BASE;
+    let onlineBalance = 0;
+    let txMode = "deposit";
+    let currentCat = "all", searchQuery = "";
+    let favGames = JSON.parse(localStorage.getItem("shwe_fav_games") || '["Wild West Gold","Charge Buffalo"]');
+    let selectedBet = MIN_BET, currentGame = GAMES[0];
+    let freeSpinsLeft = 0, chargePct = 15;
+    const respinState = { active: false, spinsLeft: 0, lockedCoins: {} };
+
+    const slotModal = document.getElementById("slotModal");
+    const slotBoard = document.getElementById("slotBoard");
+    const slotCanvas = document.getElementById("slotCanvas");
+    const slotCtx = slotCanvas.getContext("2d");
+    const slotMsg = document.getElementById("slotMsg");
+    const controlsCompact = document.getElementById("controlsCompact");
+    const spinBtn = document.getElementById("spinBtn");
+    const spinBtnLabel = document.getElementById("spinBtnLabel");
+    const roundSpinIcon = document.getElementById("roundSpinIcon");
+    const customBetInput = document.getElementById("customBetInput");
+    const chargeFill = document.getElementById("chargeFill");
+    const slotLastWinText = document.getElementById("slotLastWinText");
+    const bigWinTag = document.getElementById("bigWinTag");
+
+    const reelState = {
+      cols: 5, spinning: false, reelSpinning: [false,false,false,false,false],
+      stoppedPlayed: [false,false,false,false,false], offsets: [0,0,0,0,0],
+      grid: [[0,1,2],[1,2,3],[2,3,4],[3,4,5],[4,5,0]],
+      coinValues: Array.from({ length: 5 }, () => [0,0,0]),
+      winCols: [], winLines: [], highlightMode: null,
+      spotlightUntil: 0, winOverlayTitle: "", winOverlayAmount: "", winOverlayUntil: 0,
+      animId: 0
+    };
+
+    function isBuffaloGame() { return currentGame.id === "buffalo"; }
+    function isApiConfigured() { return location.protocol !== "file:" && Boolean(ONLINE_API_BASE); }
+    function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
+    function esc(v) { return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function pickCoinValue(bet) { return Math.max(100, Math.round((COIN_VALUES[Math.floor(Math.random()*COIN_VALUES.length)] * (bet/100)) / 100) * 100); }
+
+    function setBet(val) {
+      const num = Math.max(MIN_BET, Math.floor(Number(val) || MIN_BET));
+      selectedBet = num; customBetInput.value = String(num);
+      document.querySelectorAll(".bet-chip").forEach((b) => b.classList.toggle("active", Number(b.dataset.bet) === num));
+    }
+
+    function updateBadges() {
+      const badge = document.getElementById("freeSpinBadge");
+      badge.classList.remove("respin", "fs");
+      const buffalo = isBuffaloGame();
+      roundSpinIcon.classList.toggle("hidden", !buffalo);
+      if (respinState.active) {
+        badge.textContent = `RESPIN: ${respinState.spinsLeft}`; badge.classList.add("respin");
+        spinBtnLabel.textContent = buffalo ? `R${respinState.spinsLeft}` : `COIN RESPIN (${respinState.spinsLeft})`;
+      } else if (freeSpinsLeft > 0) {
+        badge.textContent = `FS: ${freeSpinsLeft}`; badge.classList.add("fs");
+        spinBtnLabel.textContent = buffalo ? `FS ${freeSpinsLeft}` : `FREE SPIN (${freeSpinsLeft})`;
+      } else {
+        badge.textContent = `FS: 0`;
+        spinBtnLabel.textContent = buffalo ? "" : "SPIN";
+      }
+    }
+
+    function syncWalletUI() {
+      const f = fmtNum(onlineBalance);
+      document.getElementById("guestIdText").textContent = ONLINE_USER_ID;
+      document.getElementById("walletUidText").textContent = ONLINE_USER_ID;
+      document.getElementById("balanceText").textContent = f;
+      document.getElementById("slotBalanceText").textContent = f;
+      document.getElementById("walletOnlineBalance").textContent = f;
+      chargeFill.style.width = `${Math.min(100, chargePct)}%`;
+      updateBadges();
+    }
+
+    function setBigWin(amount, tag = "အနိုင်ရရှိသည်") {
+      bigWinTag.textContent = tag;
+      slotLastWinText.textContent = fmtNum(amount);
+      slotLastWinText.classList.remove("pop"); void slotLastWinText.offsetWidth; slotLastWinText.classList.add("pop");
+    }
+
+    async function apiJson(path, options = {}) {
+      const res = await fetch(`${ONLINE_API_BASE.replace(/\/+$/, "")}${path}`, {
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+        ...options
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function refreshOnlineWallet() {
+      const statusEl = document.getElementById("walletApiStatus");
+      if (!isApiConfigured()) {
+        statusEl.textContent = "Offline/Preview mode: HTTPS domain မှ ဖွင့်ပါ။";
+        document.getElementById("configMeta").textContent = "Offline Preview";
+        syncWalletUI();
+        return;
+      }
       try {
-        const res = await fetch(`${API}/wallet-request`, {
+        const me = await apiJson(`/wallet-me?uid=${encodeURIComponent(ONLINE_USER_ID)}`);
+        onlineBalance = Number(me.balance || 0);
+        syncWalletUI();
+        statusEl.textContent = "Connected to Online Wallet";
+        document.getElementById("configMeta").textContent = "Online Wallet Synced";
+
+        const list = await apiJson(`/wallet-requests?uid=${encodeURIComponent(ONLINE_USER_ID)}`);
+        const rows = (list.items || []).map((t) =>
+          `<div>[${esc(t.type).toUpperCase()}] ${esc(t.channel)} · ${fmtNum(t.amount)} · <strong>${esc(t.status)}</strong></div>`
+        );
+        document.getElementById("txHistoryList").innerHTML = rows.length ? rows.join("") : "No requests yet.";
+      } catch (err) {
+        statusEl.textContent = `Sync error: ${err.message}`;
+        document.getElementById("configMeta").textContent = "Wallet Sync Error";
+      }
+    }
+
+    function triggerWinOverlay(title, amountText, mode = null, play2SecSfx = false) {
+      const now = performance.now();
+      const th = THEMES[currentGame.theme] || THEMES.buffalo;
+      reelState.highlightMode = mode;
+      reelState.spotlightUntil = mode ? now + 2000 : 0;
+      reelState.winOverlayTitle = title;
+      reelState.winOverlayAmount = amountText;
+      reelState.winOverlayUntil = now + 2200;
+      if (play2SecSfx && mode) sfxFeature2Sec(mode);
+      slotBoard.classList.remove("shake-buffalo","shake-mayan","shake-royal","shake-neon","shake-jade","shake-ocean");
+      void slotBoard.offsetWidth;
+      slotBoard.classList.add(th.shakeClass);
+
+      if (reelState.animId) cancelAnimationFrame(reelState.animId);
+      function tick(t) {
+        drawSlotCanvas(t);
+        if (t < reelState.winOverlayUntil) reelState.animId = requestAnimationFrame(tick);
+        else { reelState.highlightMode = null; drawSlotCanvas(t); }
+      }
+      reelState.animId = requestAnimationFrame(tick);
+    }
+
+    const BUFFALO_IMAGE_URLS = {
+      0: "./assets/buffalo/wild.png",
+      1: "./assets/buffalo/scatter.png",
+      2: "./assets/buffalo/eagle.png",
+      3: "./assets/buffalo/wolf.png",
+      4: "./assets/buffalo/a.png",
+      5: "./assets/buffalo/coin.png"
+    };
+    const buffaloImageCache = {};
+    const buffaloSpriteCache = {};
+
+    function loadBuffaloImages() {
+      Object.entries(BUFFALO_IMAGE_URLS).forEach(([key, url]) => {
+        const img = new Image();
+        img.onload = () => {
+          buffaloImageCache[key] = img;
+          Object.keys(buffaloSpriteCache).forEach((k) => { if (k.startsWith(key + "_")) delete buffaloSpriteCache[k]; });
+          if (slotModal.classList.contains("open") && isBuffaloGame()) drawSlotCanvas();
+        };
+        img.onerror = () => { buffaloImageCache[key] = null; };
+        img.src = url;
+      });
+    }
+    loadBuffaloImages();
+
+    function getBuffaloCardSprite(idx, cellSeed, w, h, lockedVal, coinVal) {
+      const tileW = Math.max(96, Math.round(w)), tileH = Math.max(96, Math.round(h));
+      const valTag = lockedVal || coinVal || 0;
+      const cacheKey = `${idx}_${valTag}_${cellSeed}_${tileW}x${tileH}`;
+      if (buffaloSpriteCache[cacheKey]) return buffaloSpriteCache[cacheKey];
+
+      const off = document.createElement("canvas");
+      off.width = tileW; off.height = tileH;
+      const g = off.getContext("2d");
+
+      const bgGrad = g.createLinearGradient(0, 0, tileW, 0);
+      bgGrad.addColorStop(0, "#3b424c"); bgGrad.addColorStop(0.18, "#7c8591");
+      bgGrad.addColorStop(0.5, "#9aa3b0"); bgGrad.addColorStop(0.82, "#6c7582"); bgGrad.addColorStop(1, "#353b44");
+      g.fillStyle = bgGrad; g.fillRect(0, 0, tileW, tileH);
+
+      const realImg = buffaloImageCache[String(idx)];
+      if (realImg && !(idx === 5 || lockedVal)) {
+        g.drawImage(realImg, 6, 6, tileW - 12, tileH - 12);
+        if (idx === 0) { g.strokeStyle = "#fde047"; g.lineWidth = 4; g.strokeRect(3, 3, tileW - 6, tileH - 6); }
+        buffaloSpriteCache[cacheKey] = off;
+        return off;
+      }
+
+      const cx = tileW / 2, cy = tileH / 2, s = Math.min(tileW, tileH);
+      if (idx === 0) {
+        const furGrad = g.createLinearGradient(cx, cy - s * 0.36, cx, cy + s * 0.42);
+        furGrad.addColorStop(0, "#b45309"); furGrad.addColorStop(1, "#3f2314");
+        g.fillStyle = furGrad; g.beginPath(); g.ellipse(cx, cy + s * 0.03, s * 0.33, s * 0.34, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#facc15"; g.lineWidth = 4; g.strokeRect(4, 4, tileW - 8, tileH - 8);
+        g.font = `900 ${Math.max(12, Math.round(s * 0.15))}px "Cinzel", Georgia, serif`;
+        g.textAlign = "center"; g.textBaseline = "bottom"; g.fillStyle = "#fde047"; g.fillText("WILD", cx, tileH - 7);
+      } else if (idx === 1) {
+        const coinGrad = g.createRadialGradient(cx, cy, 4, cx, cy, s * 0.42);
+        coinGrad.addColorStop(0, "#fef08a"); coinGrad.addColorStop(1, "#713f12");
+        g.fillStyle = coinGrad; g.beginPath(); g.arc(cx, cy, s * 0.4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fef08a"; g.font = `900 ${Math.max(10, Math.round(s * 0.125))}px system-ui`;
+        g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SCATTER", cx, cy + s * 0.22);
+      } else if (idx === 5 || lockedVal) {
+        const val = lockedVal || coinVal || 100;
+        const cg = g.createRadialGradient(cx, cy, 4, cx, cy, s * 0.42);
+        cg.addColorStop(0, "#fef9c3"); cg.addColorStop(1, "#713f12");
+        g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, s * 0.38, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#991b1b"; g.font = `900 ${Math.max(14, Math.round(s * 0.24))}px "Cinzel", Georgia, serif`;
+        g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(fmtNum(val), cx, cy);
+      } else {
+        const palette = [
+          { ch: "A", fill: "#a21caf", rim: "#f5d0fe", shadow: "#4a044e" },
+          { ch: "K", fill: "#ea580c", rim: "#fed7aa", shadow: "#7c2d12" },
+          { ch: "Q", fill: "#eab308", rim: "#fef08a", shadow: "#713f12" },
+          { ch: "J", fill: "#2563eb", rim: "#bfdbfe", shadow: "#1e3a8a" }
+        ];
+        const p = palette[cellSeed % palette.length];
+        g.font = `900 ${Math.round(s * 0.54)}px "Cinzel", Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        for (let d = 5; d >= 1; d--) { g.fillStyle = p.shadow; g.fillText(p.ch, cx + d * 0.7, cy + d + 2); }
+        g.lineWidth = 4; g.strokeStyle = p.rim; g.strokeText(p.ch, cx, cy + 2);
+        g.fillStyle = p.fill; g.fillText(p.ch, cx, cy + 2);
+      }
+      buffaloSpriteCache[cacheKey] = off;
+      return off;
+    }
+
+    function drawChargeBuffaloCard(ctx, idx, x, y, w, h, lockedVal, coinVal, isSpotlight, pulseScale, isWin, cellSeed) {
+      const cx = x + w / 2, cy = y + h / 2;
+      const sprite = getBuffaloCardSprite(idx, cellSeed, w, h, lockedVal, coinVal);
+      ctx.save();
+      if (isSpotlight) { ctx.translate(cx, cy); ctx.scale(pulseScale, pulseScale); ctx.translate(-cx, -cy); }
+      ctx.drawImage(sprite, x, y, w, h);
+      if (isWin) { ctx.strokeStyle = "#fde047"; ctx.lineWidth = 4; ctx.strokeRect(x + 2, y + 2, w - 4, h - 4); }
+      ctx.restore();
+    }
+
+    function drawCardBackdrop(ctx, x, y, w, h, topCol, botCol, borderCol, isWin) {
+      const grad = ctx.createLinearGradient(x, y, x, y + h);
+      grad.addColorStop(0, topCol); grad.addColorStop(1, botCol);
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 8); ctx.fill();
+      ctx.strokeStyle = isWin ? "#fde047" : borderCol; ctx.lineWidth = isWin ? 4.5 : 3;
+      ctx.beginPath(); ctx.roundRect(x + 4, y + 4, w - 8, h - 8, 7); ctx.stroke();
+    }
+
+    function drawIllustratedCard(theme, idx, x, y, w, h, lockedVal, coinVal, isSpotlight, pulseScale, isWin, now, cellSeed = 0) {
+      if (isBuffaloGame()) {
+        drawChargeBuffaloCard(slotCtx, idx, x, y, w, h, lockedVal, coinVal, isSpotlight, pulseScale, isWin, cellSeed);
+        return;
+      }
+      const cx = x + w / 2, cy = y + h / 2, r = Math.min(w, h) * 0.34;
+      slotCtx.save();
+      if (isSpotlight) { slotCtx.translate(cx, cy); slotCtx.scale(pulseScale, pulseScale); slotCtx.translate(-cx, -cy); }
+      if (idx === 5 || lockedVal) {
+        drawCardBackdrop(slotCtx, x, y, w, h, "#78350f", "#290e04", "#facc15", isWin);
+        const val = lockedVal || coinVal || 100;
+        slotCtx.fillStyle = "#fde047"; slotCtx.font = `900 ${Math.max(14, Math.round(r * 0.8))}px "Cinzel", Georgia, serif`;
+        slotCtx.textAlign = "center"; slotCtx.textBaseline = "middle"; slotCtx.fillText(fmtNum(val), cx, cy);
+      } else if (idx === 1) {
+        drawCardBackdrop(slotCtx, x, y, w, h, "#581c87", "#1e0536", "#f472b6", isWin);
+        slotCtx.fillStyle = "#fde047"; slotCtx.font = `900 ${Math.max(12, Math.round(w * 0.14))}px system-ui`;
+        slotCtx.textAlign = "center"; slotCtx.textBaseline = "middle"; slotCtx.fillText("SCATTER", cx, cy);
+      } else if (idx === 0) {
+        drawCardBackdrop(slotCtx, x, y, w, h, "#991b1b", "#450a0a", "#fde047", isWin);
+        slotCtx.fillStyle = "#fde047"; slotCtx.font = `900 ${Math.max(16, Math.round(w * 0.22))}px "Cinzel", Georgia, serif`;
+        slotCtx.textAlign = "center"; slotCtx.textBaseline = "middle"; slotCtx.fillText("WILD", cx, cy);
+      } else {
+        drawCardBackdrop(slotCtx, x, y, w, h, "#1e293b", "#0f172a", theme.border, isWin);
+        slotCtx.fillStyle = "#fef08a"; slotCtx.font = `900 ${Math.round(r * 1.35)}px "Cinzel", Georgia, serif`;
+        slotCtx.textAlign = "center"; slotCtx.textBaseline = "middle"; slotCtx.fillText(["A","K","Q","J"][cellSeed % 4], cx, cy + 2);
+      }
+      slotCtx.restore();
+    }
+
+    function drawSlotCanvas(now = performance.now()) {
+      const dpr = window.devicePixelRatio || 1, rect = slotCanvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const tw = Math.round(rect.width * dpr), th = Math.round(rect.height * dpr);
+        if (slotCanvas.width !== tw || slotCanvas.height !== th) { slotCanvas.width = tw; slotCanvas.height = th; }
+      }
+      const w = slotCanvas.width, h = slotCanvas.height, cols = reelState.cols, rows = 3, colW = w / cols, rowH = h / rows;
+      const theme = THEMES[currentGame.theme] || THEMES.buffalo;
+      const spotlightActive = now < reelState.spotlightUntil, pulseScale = spotlightActive ? (1.03 + 0.14 * Math.sin(now * 0.02)) : 1;
+
+      slotCtx.clearRect(0, 0, w, h); slotCtx.fillStyle = theme.canvasBg; slotCtx.fillRect(0, 0, w, h);
+      for (let c = 0; c < cols; c++) {
+        const x = c * colW;
+        let motionShift = reelState.reelSpinning[c] ? Math.abs(Math.sin(now * 0.02 + c)) * -10 : 0;
+        for (let r = 0; r < rows; r++) {
+          const key = `${c},${r}`, lockedVal = respinState.lockedCoins[key];
+          const idx = lockedVal ? 5 : ((reelState.grid[c][r] + Math.floor(reelState.offsets[c])) % SYMBOLS.length);
+          const isSpot = spotlightActive && ((reelState.highlightMode === "scatter" && idx === 1) || (reelState.highlightMode === "coin" && (idx === 5 || Boolean(lockedVal))));
+          const isWin = !reelState.spinning && reelState.winLines.some((ln) => ln.row === r && ln.cols.includes(c));
+          drawIllustratedCard(theme, idx, x, r * rowH + motionShift, colW, rowH, lockedVal, reelState.coinValues[c]?.[r], isSpot, pulseScale, isWin, now, c * 3 + r);
+        }
+      }
+      if (now < reelState.winOverlayUntil && reelState.winOverlayAmount) {
+        slotCtx.save(); slotCtx.fillStyle = "rgba(18, 10, 4, 0.80)"; slotCtx.fillRect(0, h * 0.25, w, h * 0.50);
+        slotCtx.fillStyle = "#fde047"; slotCtx.font = `900 ${Math.round(w * 0.11)}px "Cinzel", Georgia, serif`; slotCtx.textAlign = "center";
+        slotCtx.fillText(reelState.winOverlayAmount, w / 2, h * 0.49);
+        slotCtx.fillStyle = "#fff7df"; slotCtx.font = `800 ${Math.round(w * 0.085)}px "Padauk", system-ui, sans-serif`;
+        slotCtx.fillText(reelState.winOverlayTitle || "အနိုင်ရရှိသည်", w / 2, h * 0.65); slotCtx.restore();
+      }
+    }
+
+    function placeExactCount(grid, vals, symIdx, count, betAmount) {
+      const coords = [];
+      for (let c = 0; c < grid.length; c++) for (let r = 0; r < 3; r++) coords.push([c, r]);
+      for (let i = coords.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [coords[i], coords[j]] = [coords[j], coords[i]]; }
+      coords.slice(0, Math.min(count, coords.length)).forEach(([c, r]) => { grid[c][r] = symIdx; if (symIdx === 5) vals[c][r] = pickCoinValue(betAmount); });
+    }
+
+    function generateSpinGrid(cols, betAmount) {
+      const nonSpecial = [2, 3, 4];
+      const grid = Array.from({ length: cols }, () => [
+        nonSpecial[Math.floor(Math.random() * nonSpecial.length)],
+        nonSpecial[Math.floor(Math.random() * nonSpecial.length)],
+        nonSpecial[Math.floor(Math.random() * nonSpecial.length)]
+      ]);
+      const vals = Array.from({ length: cols }, () => [0,0,0]);
+      const roll = Math.random();
+      if (!respinState.active && roll < SCATTER_6FS_RATE) { placeExactCount(grid, vals, 1, 3, betAmount); return { grid, vals }; }
+      if (!respinState.active && roll < SCATTER_6FS_RATE + COIN_RESPIN_RATE) { placeExactCount(grid, vals, 5, 6, betAmount); return { grid, vals }; }
+      if (Math.random() < WILD_RATE) placeExactCount(grid, vals, 0, 1, betAmount);
+      const r2 = Math.random();
+      if (!respinState.active && r2 < TEASER_COIN_RATE) { placeExactCount(grid, vals, 5, 2 + Math.floor(Math.random() * 4), betAmount); return { grid, vals }; }
+      if (!respinState.active && r2 < TEASER_COIN_RATE + TEASER_SCATTER_RATE) { placeExactCount(grid, vals, 1, 1 + Math.floor(Math.random() * 2), betAmount); return { grid, vals }; }
+      if (Math.random() < TARGET_WIN_RATE) {
+        const baseSym = 2 + Math.floor(Math.random() * 3);
+        const winRow = Math.floor(Math.random() * 3);
+        for (let c = 0; c < Math.min(3, cols); c++) grid[c][winRow] = baseSym;
+      }
+      return { grid, vals };
+    }
+
+    function runSpin(betAmount, isFreeSpinSpin, onDone) {
+      const cols = reelState.cols;
+      const th = THEMES[currentGame.theme] || THEMES.buffalo;
+      reelState.spinning = true; reelState.winCols = []; reelState.winLines = [];
+      reelState.winOverlayUntil = 0; reelState.highlightMode = null;
+      slotMsg.className = "msg";
+      if (isBuffaloGame()) spinBtn.classList.add("spinning-anim");
+      for (let c = 0; c < cols; c++) { reelState.reelSpinning[c] = true; reelState.stoppedPlayed[c] = false; }
+      sfxSpin();
+      const start = performance.now();
+      const stepMs = th.motion === "turbo" ? 130 : (th.motion === "smooth" ? 260 : 210);
+      const stopTimes = Array.from({ length: cols }, (_, i) => 550 + i * stepMs);
+      const { grid: finalGrid, vals: finalVals } = generateSpinGrid(cols, betAmount);
+      const newRespinCoins = [];
+
+      function frame(now) {
+        const elapsed = now - start; let still = false;
+        for (let c = 0; c < cols; c++) {
+          if (elapsed < stopTimes[c]) { reelState.offsets[c] += 0.7; still = true; }
+          else {
+            if (!reelState.stoppedPlayed[c]) {
+              reelState.stoppedPlayed[c] = true; sfxStop(c);
+              if (respinState.active) {
+                for (let r = 0; r < 3; r++) { const key = `${c},${r}`; if (!respinState.lockedCoins[key] && Math.random() < 0.08) { const v = pickCoinValue(betAmount); respinState.lockedCoins[key] = v; reelState.grid[c][r] = 5; newRespinCoins.push(v); } }
+              }
+            }
+            reelState.reelSpinning[c] = false; reelState.offsets[c] = 0;
+            if (!respinState.active) { reelState.grid[c] = finalGrid[c]; reelState.coinValues[c] = finalVals[c]; }
+          }
+        }
+        drawSlotCanvas(now);
+        if (still) requestAnimationFrame(frame);
+        else {
+          reelState.spinning = false; spinBtn.classList.remove("spinning-anim");
+          if (respinState.active) {
+            if (newRespinCoins.length > 0) respinState.spinsLeft = 3; else respinState.spinsLeft -= 1;
+            const done = respinState.spinsLeft <= 0 || Object.keys(respinState.lockedCoins).length >= cols * 3;
+            const totalCoinSum = Object.values(respinState.lockedCoins).reduce((a,b) => a + b, 0);
+            if (done) { respinState.active = false; respinState.spinsLeft = 0; respinState.lockedCoins = {}; onDone({ mode: "respin_done", amount: totalCoinSum }); }
+            else onDone({ mode: "respin_step", sum: totalCoinSum });
+            return;
+          }
+          let scatterCount = 0, coinCount = 0; const locked = {};
+          for (let c = 0; c < cols; c++) for (let r = 0; r < 3; r++) {
+            const s = finalGrid[c][r];
+            if (s === 1) scatterCount++;
+            if (s === 5) { coinCount++; locked[`${c},${r}`] = finalVals[c][r] || pickCoinValue(betAmount); }
+          }
+          if (coinCount >= 6) {
+            respinState.active = true; respinState.spinsLeft = 3; respinState.lockedCoins = locked;
+            drawSlotCanvas(performance.now());
+            onDone({ mode: "coin_trigger", sum: Object.values(locked).reduce((a,b) => a + b, 0) });
+            return;
+          }
+          if (scatterCount >= 3) freeSpinsLeft += 6;
+          let amount = 0; const winLines = []; const allWinCols = new Set();
+          for (let r = 0; r < 3; r++) {
+            const rowLine = finalGrid.map((col) => col[r]);
+            let baseSym = rowLine[0];
+            if (baseSym === 0) baseSym = rowLine.find((s) => s !== 0 && s !== 1 && s !== 5) ?? 0;
+            if (baseSym === 1 || baseSym === 5) continue;
+            let streak = 0, wildInLine = 0;
+            for (let c = 0; c < cols; c++) { const s = rowLine[c]; if (s === baseSym || s === 0) { streak++; if (s === 0) wildInLine++; } else break; }
+            const streakMult = getStreakMultiplier(streak);
+            if (streakMult > 0) {
+              const symVal = SYMBOLS[baseSym]?.value || 1.4;
+              const wildScatterMult = (isFreeSpinSpin && wildInLine > 0) ? 2 : 1;
+              amount += Math.round(betAmount * symVal * streakMult * wildScatterMult * (currentGame.multBoost || 1));
+              const lineCols = [...Array(streak).keys()];
+              winLines.push({ row: r, cols: lineCols }); lineCols.forEach((colIdx) => allWinCols.add(colIdx));
+            }
+          }
+          reelState.winLines = winLines; reelState.winCols = [...allWinCols];
+          drawSlotCanvas(performance.now());
+          onDone({ mode: "normal", amount, scatterCount });
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    spinBtn.addEventListener("click", async () => {
+      if (reelState.spinning) return;
+      const betAmount = Math.max(MIN_BET, Math.floor(Number(customBetInput.value) || selectedBet));
+      spinBtn.disabled = true;
+      let isFreeSpinSpin = false;
+
+      if (!respinState.active) {
+        if (freeSpinsLeft > 0) { freeSpinsLeft -= 1; isFreeSpinSpin = true; }
+        else {
+          setBet(betAmount);
+          if (!isApiConfigured()) {
+            slotMsg.textContent = "Online API မချိတ်ရသေးပါ။ Account modal မှာ URL ထည့်ပါ။";
+            slotMsg.className = "msg err"; spinBtn.disabled = false; return;
+          }
+          if (onlineBalance < betAmount) {
+            slotMsg.textContent = "လက်ကျန်ငွေ မလုံလောက်ပါ။ KPay/WavePay ဖြင့် ငွေသွင်းပါ။";
+            slotMsg.className = "msg err"; spinBtn.disabled = false; return;
+          }
+          try {
+            const deb = await apiJson("/wallet-spin", {
+              method: "POST",
+              body: JSON.stringify({ uid: ONLINE_USER_ID, gameId: currentGame.id, bet: betAmount })
+            });
+            onlineBalance = Number(deb.balance ?? (onlineBalance - betAmount));
+            syncWalletUI();
+          } catch (err) {
+            slotMsg.textContent = `Spin debit failed: ${err.message}`;
+            slotMsg.className = "msg err"; spinBtn.disabled = false; return;
+          }
+        }
+      }
+
+      runSpin(betAmount, isFreeSpinSpin, async (res) => {
+        const winAmt = res.mode === "respin_done" ? res.amount : (res.mode === "normal" ? res.amount : 0);
+        if (res.mode === "coin_trigger") { setBigWin(res.sum, "6-COIN RESPIN"); triggerWinOverlay("6-COIN RESPIN", fmtNum(res.sum), "coin", true); }
+        else if (res.mode === "respin_step") { setBigWin(res.sum, "RESPIN LOCKED"); }
+        else if (res.mode === "respin_done") { setBigWin(res.amount, "အနိုင်ရရှိသည်"); triggerWinOverlay("အနိုင်ရရှိသည်", fmtNum(res.amount), "coin", true); }
+        else {
+          if (res.scatterCount >= 3) { setBigWin(res.amount, "3 SCATTER · 6 FS"); triggerWinOverlay("အနိုင်ရရှိသည်", fmtNum(res.amount), "scatter", true); }
+          else if (res.amount > 0) { setBigWin(res.amount, "အနိုင်ရရှိသည်"); triggerWinOverlay("အနိုင်ရရှိသည်", fmtNum(res.amount), null, false); sfxWin(res.amount >= betAmount * 5); }
+          else setBigWin(0, "အနိုင်ရရှိသည်");
+        }
+
+        if (winAmt > 0 && isApiConfigured()) {
+          try {
+            const cr = await apiJson("/wallet-win", {
+              method: "POST",
+              body: JSON.stringify({ uid: ONLINE_USER_ID, gameId: currentGame.id, amount: winAmt })
+            });
+            onlineBalance = Number(cr.balance ?? (onlineBalance + winAmt));
+          } catch (_) {
+            await refreshOnlineWallet();
+          }
+        }
+        chargePct = Math.min(100, chargePct + 5);
+        syncWalletUI();
+        spinBtn.disabled = false;
+      });
+    });
+
+    function openSlot(name) {
+      currentGame = GAMES.find((g) => g.name === name) || GAMES[0];
+      reelState.cols = currentGame.cols || 5; reelState.grid = Array.from({ length: reelState.cols }, () => [0,1,2]);
+      reelState.winLines = []; reelState.winCols = [];
+      respinState.active = false; respinState.spinsLeft = 0; respinState.lockedCoins = {};
+      const th = THEMES[currentGame.theme] || THEMES.buffalo;
+      const buffalo = isBuffaloGame();
+      slotBoard.classList.toggle("buffalo-cab", buffalo);
+      controlsCompact.classList.toggle("buffalo-mode", buffalo);
+      spinBtn.classList.toggle("round-spin", buffalo);
+      slotBoard.style.setProperty("--cab-bg", th.bg); slotBoard.style.setProperty("--cab-border", th.border);
+      document.getElementById("slotTitle").textContent = currentGame.name;
+      document.getElementById("cabinetLabel").textContent = `${currentGame.name.toUpperCase()} · ${reelState.cols}×3 · 0.3% WR`;
+      setBigWin(0, "အနိုင်ရရှိသည်"); slotMsg.className = "msg"; reelState.winOverlayUntil = 0; reelState.highlightMode = null;
+      setBet(selectedBet); syncWalletUI(); refreshOnlineWallet();
+      slotModal.classList.add("open"); requestAnimationFrame(() => drawSlotCanvas());
+    }
+
+    function setTxMode(mode) {
+      txMode = mode;
+      document.getElementById("depositExtraFields").classList.toggle("hidden", mode !== "deposit");
+      document.getElementById("withdrawExtraFields").classList.toggle("hidden", mode !== "withdraw");
+      document.getElementById("tabDepositBtn").className = mode === "deposit" ? "btn-gold" : "close-btn";
+      document.getElementById("tabWithdrawBtn").className = mode === "withdraw" ? "btn-gold" : "close-btn";
+      document.getElementById("submitTxBtn").textContent = mode === "deposit"
+        ? "ငွေသွင်း Request တင်ရန် (Pending)"
+        : "ငွေထုတ် Request တင်ရန် (Pending)";
+    }
+
+    document.getElementById("tabDepositBtn").addEventListener("click", () => setTxMode("deposit"));
+    document.getElementById("tabWithdrawBtn").addEventListener("click", () => setTxMode("withdraw"));
+    document.getElementById("navDeposit").addEventListener("click", () => {
+      setTxMode("deposit"); document.getElementById("walletTxMsg").className = "msg";
+      document.getElementById("walletModal").classList.add("open"); refreshOnlineWallet();
+    });
+    document.getElementById("navWithdraw").addEventListener("click", () => {
+      setTxMode("withdraw"); document.getElementById("walletTxMsg").className = "msg";
+      document.getElementById("walletModal").classList.add("open"); refreshOnlineWallet();
+    });
+
+    document.getElementById("submitTxBtn").addEventListener("click", async () => {
+      const msgEl = document.getElementById("walletTxMsg");
+      msgEl.className = "msg";
+      const amount = Math.floor(Number(document.getElementById("txAmountInput").value || 0));
+      const channel = document.getElementById("payChannel").value;
+      const ref = document.getElementById("txRefInput").value.trim();
+      const phone = document.getElementById("txPhoneInput").value.trim();
+
+      if (!isApiConfigured()) { msgEl.textContent = "Account modal ထဲမှာ Netlify API URL အရင်ထည့်ပါ။"; msgEl.className = "msg err"; return; }
+      if (amount < 1000) { msgEl.textContent = "အနည်းဆုံး 1,000 ထည့်ပါ။"; msgEl.className = "msg err"; return; }
+      if (txMode === "deposit" && !ref) { msgEl.textContent = "Transaction reference ထည့်ပါ။"; msgEl.className = "msg err"; return; }
+      if (txMode === "withdraw" && !phone) { msgEl.textContent = "ထုတ်ယူမည့် ဖုန်းနံပါတ် ထည့်ပါ။"; msgEl.className = "msg err"; return; }
+
+      try {
+        await apiJson("/wallet-request", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ uid: ONLINE_USER_ID, type: txMode, channel, amount, ref, phone })
         });
-        depOut.textContent = `${res.status}: ${await res.text()}`;
-      } catch (err) { depOut.textContent = `Error: ${err.message}`; }
+        msgEl.textContent = "Admin App ထံ Pending Request ပို့ပြီးပါပြီ။ Approve ဖြစ်မှ Balance တက်ပါမယ်။";
+        msgEl.className = "msg ok";
+        refreshOnlineWallet();
+      } catch (err) {
+        msgEl.textContent = err.message; msgEl.className = "msg err";
+      }
+    });
+
+    function openAccountModal() {
+      document.getElementById("uidInput").value = ONLINE_USER_ID;
+      document.getElementById("apiBaseInput").value = ONLINE_API_BASE;
+      document.getElementById("guestModal").classList.add("open");
     }
-    loadMe();
+    document.getElementById("openGuestTopBtn").addEventListener("click", openAccountModal);
+    document.getElementById("navGuest").addEventListener("click", openAccountModal);
+    document.getElementById("saveAccountBtn").addEventListener("click", async () => {
+      ONLINE_USER_ID = (document.getElementById("uidInput").value || "user_001").trim();
+      ONLINE_API_BASE = (document.getElementById("apiBaseInput").value || DEFAULT_API_BASE).trim();
+      localStorage.setItem("shwe_online_uid", ONLINE_USER_ID);
+      localStorage.setItem("shwe_api_base", ONLINE_API_BASE);
+      document.getElementById("guestModal").classList.remove("open");
+      await refreshOnlineWallet();
+    });
+
+    function renderAiPicks() {
+      const slotIndex = Math.floor(Date.now() / (5 * 60 * 1000));
+      const picks = [0,1,2].map((i) => ({ ...GAMES[(slotIndex*3+i)%GAMES.length], rate: 84 + ((slotIndex*17+i*29)%14) }));
+      document.getElementById("aiPickGrid").innerHTML = picks.map((p) => `<div class="ai-card" data-game="${esc(p.name)}"><div class="ai-prob">${p.rate}% WIN</div><div class="ai-art">${makeGameArtSvg(p)}</div><div class="ai-name">${esc(p.name)}</div><div class="ai-bar"><span style="width:${p.rate}%;"></span></div></div>`).join("");
+      document.querySelectorAll(".ai-card").forEach((c) => c.addEventListener("click", () => openSlot(c.dataset.game)));
+    }
+
+    function renderGames() {
+      let items = GAMES;
+      if (currentCat === "fav") items = GAMES.filter((g) => favGames.includes(g.name));
+      else if (currentCat !== "all" && currentCat !== "search") items = GAMES.filter((g) => g.cat === currentCat);
+      if (searchQuery.trim()) { const q = searchQuery.toLowerCase(); items = items.filter((g) => g.name.toLowerCase().includes(q)); }
+      document.getElementById("gameGrid").innerHTML = items.map((g) => `<div class="game-card" data-game="${esc(g.name)}"><div class="game-bg-art">${makeGameArtSvg(g)}</div><div class="game-overlay"><div class="game-top"><span class="game-tag">${esc(g.tag)}</span><button class="fav-btn" data-fav="${esc(g.name)}" type="button">${favGames.includes(g.name)?"SAVED":"SAVE"}</button></div><div class="game-name">${esc(g.name)}</div></div></div>`).join("");
+      document.querySelectorAll(".game-card").forEach((c) => c.addEventListener("click", () => openSlot(c.dataset.game)));
+      document.querySelectorAll(".fav-btn").forEach((b) => b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        favGames = favGames.includes(b.dataset.fav) ? favGames.filter((x) => x !== b.dataset.fav) : [...favGames, b.dataset.fav];
+        localStorage.setItem("shwe_fav_games", JSON.stringify(favGames)); renderGames();
+      }));
+    }
+
+    document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => document.getElementById(b.dataset.close).classList.remove("open")));
+    document.querySelectorAll(".cat-btn").forEach((b) => b.addEventListener("click", () => {
+      currentCat = b.dataset.cat; document.getElementById("searchWrap").classList.toggle("hidden", currentCat !== "search");
+      document.querySelectorAll(".cat-btn").forEach((x) => x.classList.toggle("active", x === b)); renderGames();
+    }));
+    document.getElementById("gameSearchInput").addEventListener("input", (e) => { searchQuery = e.target.value; renderGames(); });
+    document.querySelectorAll(".bet-chip").forEach((b) => b.addEventListener("click", () => { if (!reelState.spinning && !respinState.active) setBet(b.dataset.bet); }));
+    customBetInput.addEventListener("change", () => { if (!reelState.spinning && !respinState.active) setBet(customBetInput.value); });
+    document.getElementById("soundToggleBtn").addEventListener("click", () => { soundEnabled = !soundEnabled; localStorage.setItem("shwe_sfx_enabled", soundEnabled ? "1" : "0"); document.getElementById("soundToggleBtn").textContent = soundEnabled ? "SFX ON" : "SFX OFF"; });
+    document.getElementById("navHome").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    window.addEventListener("resize", () => { if (slotModal.classList.contains("open")) drawSlotCanvas(); });
+
+    syncWalletUI(); renderAiPicks(); renderGames(); refreshOnlineWallet();
   </script>
 </body>
 </html>
