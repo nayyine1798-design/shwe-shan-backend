@@ -12,8 +12,19 @@ exports.handler = async (event) => {
     };
   }
 
+  let body;
   try {
-    const { txId, action } = JSON.parse(event.body || '{}');
+    body = JSON.parse(event.body || '{}');
+  } catch {
+    return {
+      statusCode: 400,
+      headers: corsHeaders,
+      body: JSON.stringify({ error: 'Invalid JSON body' })
+    };
+  }
+
+  try {
+    const { txId, action } = body || {};
     const cleanTxId = String(txId || '').trim();
     if (!cleanTxId) {
       return {
