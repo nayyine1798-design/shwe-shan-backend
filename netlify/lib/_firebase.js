@@ -1,32 +1,35 @@
-import admin from "firebase-admin";
+const admin = require('firebase-admin');
 
 let dbInstance;
 
-export function getDb() {
+function normalizePrivateKey(raw = '') {
+  const trimmed = String(raw).trim().replace(/^"(.*)"$/s, '$1');
+  return trimmed.replace(/\\n/g, '\n').replace(/\r\n/g, '\n');
+}
+
+function initAdmin() {
   if (!admin.apps.length) {
-    const raw =
+    const rawJson =
       process.env.FIREBASE_SERVICE_ACCOUNT_JSON ||
       process.env.FIREBASE_SERVICE_ACCOUNT;
 
-    if (raw) {
-      const serviceAccount = JSON.parse(raw);
+    if (rawJson) {
+      const serviceAccount = JSON.parse(rawJson);
       admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount),
-      });
-    } else if (
-      process.env.FIREBASE_PROJECT_ID &&
-      process.env.FIREBASE_CLIENT_EMAIL &&
-      process.env.FIREBASE_PRIVATE_KEY
-    ) {
-      admin.initializeApp({
-        credential: admin.credential.cert({
-          projectId: process.env.FIREBASE_PROJECT_ID,
-          clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-          privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n"),
-        }),
+        credential: admin.credential.cert(serviceAccount)
       });
     } else {
-      throw new Error("Missing Firebase service account environment variables");
+      const projectId = (process.env.FIREBASE_PROJECT_ID || '').trim();
+      const clientEmail = (process.env.FIREBASE_CLIENT_EMAIL || '').trim();
+      const privateKey = normalizePrivateKey(process.env.FIREBASE_PRIVATE_KEY || '');
+
+      if (!projectId || !clientEmail || !privateKey) {
+        throw new Error('Missing Firebase service account environment variables');
+      }
+
+      admin.initializeApp({
+        credential: admin.credential.cert({ projectId, clientEmail, privateKey })
+      });
     }
   }
 
@@ -35,3 +38,34 @@ export function getDb() {
   }
   return dbInstance;
 }
+
+const db = new Proxy(
+  {},
+  {
+    get(_target, prop) {
+      const instance = initAdmin();
+      const value = instance[prop];
+      return typeof value === 'function' ? value.bind(instance) : value;
+    }
+  }
+);
+
+const corsHeaders = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-key, X-Admin-Key',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
+};
+
+const handleOptions = (e) =>
+  e && e.httpMethod === 'OPTIONS'
+    ? { statusCode: 204, headers: corsHeaders, body: '' }
+    : null;
+
+const checkAdmin = (e) => {
+  const h = (e && e.headers) || {};
+  const key = h['x-admin-key'] || h['X-Admin-Key'] || '';
+  return Boolean(process.env.ADMIN_API_KEY && key === process.env.ADMIN_API_KEY);
+};
+
+module.exports = { admin, db, getDb: initAdmin, corsHeaders, handleOptions, checkAdmin };
