@@ -1,4 +1,4 @@
-const { corsHeaders, handleOptions } = require('./lib/_db');
+const { corsHeaders, handleOptions } = require('../lib/_db');
 
 exports.handler = async (event) => {
   const opt = handleOptions(event);
