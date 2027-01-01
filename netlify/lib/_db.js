@@ -1,21 +1,27 @@
 const admin = require('firebase-admin');
 
-if (!admin.apps.length) {
-  const projectId = process.env.FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const rawKey = process.env.FIREBASE_PRIVATE_KEY || '';
-  const privateKey = rawKey.includes('\\n') ? rawKey.replace(/\\n/g, '\n') : rawKey;
+let db = null;
+let initError = null;
 
-  if (projectId && clientEmail && privateKey) {
-    admin.initializeApp({
-      credential: admin.credential.cert({ projectId, clientEmail, privateKey })
-    });
-  } else {
-    admin.initializeApp();
+try {
+  if (!admin.apps.length) {
+    const projectId = process.env.FIREBASE_PROJECT_ID;
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+    const rawKey = process.env.FIREBASE_PRIVATE_KEY || '';
+    const privateKey = rawKey.includes('\\n') ? rawKey.replace(/\\n/g, '\n') : rawKey;
+
+    if (projectId && clientEmail && privateKey) {
+      admin.initializeApp({
+        credential: admin.credential.cert({ projectId, clientEmail, privateKey })
+      });
+    } else {
+      admin.initializeApp();
+    }
   }
+  db = admin.firestore();
+} catch (err) {
+  initError = err;
 }
-
-const db = admin.firestore();
 
 const corsHeaders = {
   'Content-Type': 'application/json',
@@ -35,4 +41,4 @@ const checkAdmin = (e) => {
   return Boolean(process.env.ADMIN_API_KEY && key === process.env.ADMIN_API_KEY);
 };
 
-module.exports = { db, admin, corsHeaders, handleOptions, checkAdmin };
+module.exports = { db, admin, initError, corsHeaders, handleOptions, checkAdmin };
