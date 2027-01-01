@@ -18,10 +18,19 @@ function getDb() {
   return admin.firestore();
 }
 
+function getHeader(headers = {}, name) {
+  const target = name.toLowerCase();
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === target) return String(v || '').trim();
+  }
+  return '';
+}
+
 exports.handler = async (event) => {
   const headers = {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, x-admin-key, X-Admin-Key'
   };
 
@@ -29,9 +38,10 @@ exports.handler = async (event) => {
     return { statusCode: 204, headers, body: '' };
   }
 
-  const reqHeaders = event.headers || {};
-  const key = reqHeaders['x-admin-key'] || reqHeaders['X-Admin-Key'] || '';
-  if (!process.env.ADMIN_API_KEY || key !== process.env.ADMIN_API_KEY) {
+  const expectedKey = (process.env.ADMIN_API_KEY || '').trim();
+  const providedKey = getHeader(event.headers || {}, 'x-admin-key');
+
+  if (!expectedKey || providedKey !== expectedKey) {
     return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
 
