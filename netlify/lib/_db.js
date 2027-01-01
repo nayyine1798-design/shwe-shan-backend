@@ -28,7 +28,13 @@ function initAdmin() {
   return { admin, db: admin.firestore() };
 }
 
-const { db } = initAdmin();
+function getHeader(headers = {}, name) {
+  const target = name.toLowerCase();
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === target) return String(v || '').trim();
+  }
+  return '';
+}
 
 const corsHeaders = {
   'Content-Type': 'application/json',
@@ -43,9 +49,18 @@ const handleOptions = (e) =>
     : null;
 
 const checkAdmin = (e) => {
-  const h = (e && e.headers) || {};
-  const key = h['x-admin-key'] || h['X-Admin-Key'] || '';
-  return Boolean(process.env.ADMIN_API_KEY && key === process.env.ADMIN_API_KEY);
+  const expected = (process.env.ADMIN_API_KEY || '').trim();
+  if (!expected) return false;
+  const key = getHeader((e && e.headers) || {}, 'x-admin-key');
+  return key === expected;
 };
+
+const db = new Proxy({}, {
+  get(_, prop) {
+    const instance = initAdmin().db;
+    const value = instance[prop];
+    return typeof value === 'function' ? value.bind(instance) : value;
+  }
+});
 
 module.exports = { admin, db, corsHeaders, handleOptions, checkAdmin };
