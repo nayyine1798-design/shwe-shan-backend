@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -19,11 +19,10 @@
   <h2>SHWE SHAN Admin</h2>
   <div class="row">
     <input id="apiBase" value="https://shwe-shan-backend-hjzx.netlify.app/.netlify/functions" />
-
-    <input id="adminKey" type="password" placeholder="Admin secret / key (if required)" />
+    <input id="adminKey" type="password" autocomplete="off" placeholder="Admin secret / key (if required)" />
     <button type="button" onclick="loadRequests()">Load Requests</button>
   </div>
-  <pre id="status">Ready.</pre>
+  <pre id="status">Ready. Enter key and click Load Requests.</pre>
   <div id="list"></div>
   <p><a href="/">Back to Wallet</a></p>
 
@@ -33,7 +32,6 @@
       const key = document.getElementById("adminKey").value.trim();
       if (key) {
         h["x-admin-key"] = key;
-        h["Authorization"] = `Bearer ${key}`;
       }
       return h;
     }
@@ -43,6 +41,7 @@
       const status = document.getElementById("status");
       const list = document.getElementById("list");
       list.innerHTML = "";
+      status.textContent = "Loading...";
       try {
         const res = await fetch(`${base}/admin-requests`, { headers: headers() });
         const text = await res.text();
@@ -77,7 +76,7 @@
         const res = await fetch(`${base}/admin-approve`, {
           method: "POST",
           headers: headers(),
-          body: JSON.stringify({ id, requestId: id, action: "approve" })
+          body: JSON.stringify({ txId: id, id, requestId: id, action: "approve" })
         });
         const text = await res.text();
         status.textContent = `Approve ${res.status}: ${text}`;
@@ -86,8 +85,6 @@
         status.textContent = `Approve Error: ${err.message}`;
       }
     }
-
-    loadRequests();
   </script>
 </body>
 </html>
