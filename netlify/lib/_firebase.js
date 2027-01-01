@@ -7,11 +7,21 @@ function normalizePrivateKey(raw = '') {
   return trimmed.replace(/\\n/g, '\n').replace(/\r\n/g, '\n');
 }
 
+function getHeader(headers = {}, name) {
+  const target = name.toLowerCase();
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === target) return String(v || '').trim();
+  }
+  return '';
+}
+
 function initAdmin() {
   if (!admin.apps.length) {
-    const rawJson =
+    const rawJson = (
       process.env.FIREBASE_SERVICE_ACCOUNT_JSON ||
-      process.env.FIREBASE_SERVICE_ACCOUNT;
+      process.env.FIREBASE_SERVICE_ACCOUNT ||
+      ''
+    ).trim();
 
     if (rawJson) {
       const serviceAccount = JSON.parse(rawJson);
@@ -63,9 +73,10 @@ const handleOptions = (e) =>
     : null;
 
 const checkAdmin = (e) => {
-  const h = (e && e.headers) || {};
-  const key = h['x-admin-key'] || h['X-Admin-Key'] || '';
-  return Boolean(process.env.ADMIN_API_KEY && key === process.env.ADMIN_API_KEY);
+  const expected = (process.env.ADMIN_API_KEY || '').trim();
+  if (!expected) return false;
+  const key = getHeader((e && e.headers) || {}, 'x-admin-key');
+  return key === expected;
 };
 
 module.exports = { admin, db, getDb: initAdmin, corsHeaders, handleOptions, checkAdmin };
